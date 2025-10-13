@@ -248,6 +248,7 @@ Use this space to list resources you find helpful and would like to give credit 
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
+<img width="1603" height="1200" alt="{C4EFBD0E-A133-4C74-A910-84B938770AAF}" src="https://github.com/user-attachments/assets/693b2d60-f5aa-477f-bcd9-51aaf66d4a31" />
 
 
 <!-- MARKDOWN LINKS & IMAGES -->
