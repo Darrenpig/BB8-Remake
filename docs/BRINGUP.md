@@ -99,6 +99,23 @@ python tools/bb8ctl.py e2e
 
 它会自动启动 TCP 仿真下位机和桥接，验证 RDK 命令 → 协议 → 平衡 → 遥测整条链路。
 
+### 1.3 ROS 2 直接下发（可选，二进制链路）
+
+如果下位机实现的是 17 字节二进制 `CMD_VEL` 协议（`AA 55 01 0C` + float32 `vx/vy/vomega` + XOR），可以绕过 `rdk_bridge.py`，直接用 ROS 2 节点：
+
+```bash
+cd ros2_ws
+colcon build --packages-select uart_cmd_vel --symlink-install
+source install/setup.bash
+ros2 run uart_cmd_vel cmd_vel_uart_node --ros-args -p port:=/dev/ttyS3
+```
+
+注意：
+
+- 该链路与 `$CMD,...#` ASCII 协议**不互通**；本仓库 `firmware/core` 只解析 ASCII 帧，要接这个节点需要下位机侧另行实现二进制解析（C 伪代码见 [`UART_CMD_VEL.md`](UART_CMD_VEL.md) §5）；
+- 节点没有心跳，话题静默时不下发任何字节，下位机必须自行做 300 ms 超时停车；
+- 先架空车轮，用 `ros2 topic pub --once` 发单帧确认方向与符号。
+
 ## 2. 把核心加入工程
 
 1. 新建/打开 Keil 工程，器件选 `STM32F103RC`；

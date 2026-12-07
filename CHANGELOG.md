@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.4.0-local - 2026-12-07
+
+### Added
+
+- `ros2_ws/src/uart_cmd_vel/`: ROS 2 功能包，订阅 `/cmd_vel`（Twist），按 17 字节二进制 `CMD_VEL` 帧经 UART 下发；`min_interval` 默认 20 ms 限流，串口打开/写入失败自动重试。
+- `ros2_ws/src/uart_cmd_vel/uart_cmd_vel/frame.py`: 纯 Python 帧编码器（`AA 55 + TYPE + LEN + float32 LE ×3 + XOR`），与 ROS 依赖解耦，可在主机直接单测。
+- `docs/UART_CMD_VEL.md`: 下位机二进制通讯协议规范，含与 `$CMD,...#` ASCII 链路的关系、帧格式、字节序示例和 MCU 解析伪代码。
+- `tests/test_uart_cmd_vel.py`: 4 项帧编码测试（协议向量、停车帧、帧布局、小端载荷）。
+- `ros2_ws/src/uart_cmd_vel/test_loopback_pty.py`: RDK 侧 pty 环回端到端脚本。
+
+### Changed
+
+- README 增加 ROS 2 直接下发路径、目录树与已知限制；`docs/PROTOCOL.md`、`docs/BRINGUP.md` 补充二进制链路入口。
+- `docs/UART_CMD_VEL.md` 中的源码路径改为仓库相对路径，并注明两条串口链路不可混用。
+
+### Verified
+
+- `python -m unittest tests.test_uart_cmd_vel`：4 项通过；协议示例帧逐字节匹配。
+- 二进制链路尚未在 RDK X5 与真实下位机上验证；仓库内 `firmware/core` 不解析该二进制帧。
+
 ## v0.3.0-local - 2026-12-06
 
 ### Added

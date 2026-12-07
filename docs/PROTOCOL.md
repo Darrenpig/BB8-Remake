@@ -2,6 +2,8 @@
 
 本文描述 `firmware/core/bb8_protocol.*` 实现的串口/蓝牙 ASCII 协议。默认用于 UART，也可直接承载在 BLE 透传、USB 虚拟串口或主机仿真上。
 
+> 仓库里另有一条**二进制**链路：`ros2_ws/src/uart_cmd_vel` 直接订阅 `/cmd_vel`，下发 17 字节 `CMD_VEL` 帧（`AA 55 01 0C` + float32 `vx/vy/vomega` + XOR）。它面向另行实现该协议的下位机，与本文件的 `$CMD,...#` 协议**不互通**，二选一使用。规范见 [`UART_CMD_VEL.md`](UART_CMD_VEL.md)。
+
 ## 0. 传输与 RDK X5 桥接
 
 | 链路 | 用途 | 备注 |

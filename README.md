@@ -26,6 +26,7 @@
 
 - RDK X5 与 STM32 之间走 **UART 115200 8N1**（USB CDC 亦可），协议就是本仓库的 `$CMD,...#` / `$T,...#`。
 - RDK 侧提供 `tools/rdk_bridge.py`：串口/TCP 接入、10 Hz 运动命令保活、HTTP JSON API 与网页控制台。
+- 另有 ROS 2 功能包 `ros2_ws/src/uart_cmd_vel`：直接订阅 `/cmd_vel`，按 17 字节二进制 `CMD_VEL` 帧下发，面向实现该协议的下位机（规范见 [`docs/UART_CMD_VEL.md`](docs/UART_CMD_VEL.md)）。它与 `$CMD,...#` 链路不互通，二选一。
 - 没有硬件时可用 `firmware/demo/bb8_server.c` 在电脑上模拟 STM32，RDK 桥接通过 TCP 连接它，端到端验证走同一套协议。
 - 海报里的架构图把实时层标为 **Mega**；本仓库的实时层实现是 **STM32F103RC**。两者协议、控制职责和安全策略一致，换 MCU 不需要改上层接口。
 
@@ -44,12 +45,15 @@
 | 平衡控制 | `firmware/core/bb8_balance.*` | 速度环 + 角度环串级控制、前馈、抗积分饱和、差速转向 |
 | 应用调度层 | `firmware/core/bb8_app.*` | 串口字节输入 → 命令 → 安全 → 控制 → 电机/遥测的一站式接口 |
 | RDK X5 桥接 | `tools/rdk_bridge.py` | 串口/TCP、10 Hz 命令保活、HTTP JSON API、网页控制台 |
+| ROS 2 串口节点 | `ros2_ws/src/uart_cmd_vel/` | 订阅 `/cmd_vel`，17 字节二进制 `CMD_VEL` 帧，限流 50 Hz，串口失败自动重试 |
+| 二进制协议规范 | `docs/UART_CMD_VEL.md` | `AA 55 + TYPE + LEN + float32 vx/vy/vomega + XOR`，含 MCU 解析伪代码 |
 | 共享协议模块 | `tools/bb8_protocol.py` | Python 侧帧构造、CRC、流式拆帧与遥测解析，和 C 端同源 |
 | TCP 仿真下位机 | `firmware/demo/bb8_server.c` | 无硬件时模拟 STM32：收协议、跑闭环、回遥测 |
 | 被控对象仿真 | `firmware/sim/bb8_plant.*` | 倒立摆 + 电机一阶滞后 + 阻力 + 电量消耗 |
 | 闭环演示 | `firmware/demo/bb8_demo.c` | 行驶、转向、扰动恢复、跌倒锁存、低电压锁存、通信超时与恢复 |
 | C 单元/集成测试 | `tests/test_core.c` | 213 项检查，覆盖协议、CRC、PID、安全、模式、平衡、闭环 |
 | Python 协议测试 | `tests/test_tools.py` | 8 项：CRC、拆帧、遥测解析、PID 范围 |
+| ROS 2 帧编码测试 | `tests/test_uart_cmd_vel.py` | 4 项：协议向量、停车帧、帧布局、小端载荷 |
 | 主机工具 | `tools/bb8ctl.py` | 构建、C/Python 测试、仿真、RDK 端到端、帧工具、HTML 报告 |
 | 文档与配图 | `docs/`、`docs/assets/` | 协议、架构、目标板接入、RDK X5 与系统架构图 |
 
@@ -87,7 +91,7 @@ python tools/bb8ctl.py all
 
 ```bash
 python tools/bb8ctl.py build          # 只编译三个可执行文件
-python tools/bb8ctl.py test           # 213 项 C 检查 + 8 项 Python 协议测试
+python tools/bb8ctl.py test           # 213 项 C 检查 + 12 项 Python 测试
 python tools/bb8ctl.py demo           # 跑闭环场景并生成报告
 python tools/bb8ctl.py e2e            # RDK 桥接 ↔ TCP 仿真下位机端到端
 python tools/bb8ctl.py frame drive --throttle 40 --turn -20
@@ -107,6 +111,25 @@ python tools/bb8ctl.py e2e
 ```
 
 默认 HTTP 控制台为 `http://127.0.0.1:8080/`，提供 `/status`、`/cmd`、`/arm`、`/stop`、`/clear`、`/mode`、`/setpid`、`/raw`。桥接会以 10 Hz 重发最后一次运动命令，避免 STM32 的 500 ms 通信超时。
+
+### ROS 2 直接下发（uart_cmd_vel）
+
+适用于实现了 17 字节二进制 `CMD_VEL` 协议的下位机：
+
+```bash
+cd ros2_ws
+colcon build --packages-select uart_cmd_vel --symlink-install
+source install/setup.bash
+ros2 run uart_cmd_vel cmd_vel_uart_node --ros-args -p port:=/dev/ttyS3
+```
+
+主机侧不装 ROS 2 也能校验帧编码：
+
+```bash
+python -m unittest tests.test_uart_cmd_vel
+```
+
+协议细节、字节序和 MCU 解析伪代码见 [`docs/UART_CMD_VEL.md`](docs/UART_CMD_VEL.md)。
 
 ---
 
@@ -184,14 +207,20 @@ BB8-Remake/
 │     └─ bb8_server.c       # TCP 仿真下位机（RDK 联调用）
 ├─ tests/
 │  ├─ test_core.c           # 213 项 C 检查
-│  └─ test_tools.py         # 8 项 Python 协议测试
+│  ├─ test_tools.py         # 8 项 Python 协议测试
+│  └─ test_uart_cmd_vel.py  # 4 项二进制帧编码测试
 ├─ tools/
 │  ├─ bb8ctl.py             # 构建/测试/仿真/报告/帧工具
 │  ├─ bb8_protocol.py       # Python 协议构造/解析（共享）
 │  └─ rdk_bridge.py         # RDK X5 串口/TCP ↔ HTTP 桥接
+├─ ros2_ws/
+│  └─ src/uart_cmd_vel/     # ROS 2 节点：/cmd_vel → 17 字节二进制帧
+│     ├─ uart_cmd_vel/frame.py              # 帧编码（纯 Python，可单测）
+│     └─ uart_cmd_vel/cmd_vel_uart_node.py  # 订阅、限流、串口写入
 ├─ docs/
 │  ├─ assets/               # RDK X5 与系统架构配图
 │  ├─ PROTOCOL.md           # 协议规范
+│  ├─ UART_CMD_VEL.md       # 二进制 CMD_VEL 下位机协议
 │  ├─ ARCHITECTURE.md       # 架构、控制律、单位与符号
 │  └─ BRINGUP.md            # STM32 / RDK X5 接入与整定
 ├─ BB8-Remake/              # 上游 USER 层与 Keil 工程（未改动）
@@ -331,6 +360,7 @@ $0,0,0,1,0,0,0#                     # 打开自动上报
 - 本次没有补写或伪造那套厂商 BSP，也没有改动上游代码；
 - 目标板编译/烧录/实车测试未执行，因为本机没有 Keil、对应开发板和传感器；
 - RDK 桥接的 **TCP 仿真链路**已通过端到端验证；真实 RDK X5 + STM32 串口链路尚未上板验证；
+- `uart_cmd_vel` 的二进制链路未在真机上验证；仓库内 `firmware/core` 只解析 `$CMD,...#` ASCII 帧，不能直接消费该二进制帧；
 - 仿真被控对象是简化的倒立摆模型，用于验证控制/安全逻辑，不是数字孪生；
 - 旧协议 PID 写入被禁用；
 - 海报架构图的实时层写的是 Mega；本仓库代码目标是 STM32F103RC，二者接口/协议一致，但未在同一台实车上同时验证；
@@ -353,8 +383,9 @@ This fork keeps the original BB8-Remake USER-layer snapshot untouched and adds a
 - safety supervisor (tilt, battery, command timeout, sensor fault, overspeed);
 - runtime mode manager, anti-windup PID, cascaded balance controller;
 - application layer that turns bytes into motor commands and telemetry;
-- inverted-pendulum plant, closed-loop demo, 213 C checks, 8 Python protocol tests;
+- inverted-pendulum plant, closed-loop demo, 213 C checks, 12 Python tests;
 - RDK X5 bridge (`tools/rdk_bridge.py`) with serial/TCP transport, 10 Hz heartbeat, HTTP JSON API and web console;
+- a ROS 2 package (`ros2_ws/src/uart_cmd_vel`) that streams 17-byte binary CMD_VEL frames from `/cmd_vel`, with host-side frame tests;
 - a TCP STM32 simulator (`bb8_server.exe`) and an end-to-end RDK -> protocol -> balance -> telemetry test.
 
 Run `python tools/bb8ctl.py all`. The target STM32 build is **not** verified because the upstream BSP/APP/CMSIS/FWLib layers are absent; hardware integration is documented in [`docs/BRINGUP.md`](docs/BRINGUP.md).
