@@ -1,0 +1,47 @@
+﻿序号,装配组,零件,打印文件,数量,单件体积cm3,合计体积cm3,估算耗材g,材料,层高/填充,备注
+1,01 中心组件,主方块 Main Square,Main Square.stl,1,646.9,646.9,493,PETG,0.2 / 40% 立方,整体件，需 200x220 以上热床；或用2件版
+2,01 中心组件,电机滑车 Motor Carriage,01. Motor Carriage V3.stl,1,497.5,497.5,379,PETG,0.2 / 40% 立方,承力件，5圈墙
+3,01 中心组件,电机座 Motor Mount,02. Motor Mount (2 Needed).stl,2,24.4,48.8,37,PETG,0.2 / 40% 立方,
+4,01 中心组件,侧倾同步带轮 S2S Pulley,S2S Pulley V4.stl,1,209.9,209.9,160,PETG,0.2 / 50% 立方,装608ZZ，孔位要紧
+5,01 中心组件,俯仰同步带轮 Dome Tilt Pulley,head tilt pulley_v3_fixed.stl,1,95.3,95.3,73,PETG,0.2 / 40% 立方,
+6,01 中心组件,同步带楔块 Belt Wedges,shorter wedges_fixed.stl,2,14.5,29.0,22,PETG,0.2 / 60%,按盘打印，备用
+7,01 中心组件,S2S 带轮转接 S2S Pulley Adapter,s2s pulley adapter (2 Needed).stl,2,8.8,17.6,13,PETG,0.15 / 60%,
+8,01 中心组件,轴端 Cary Axle Ends,01. Axle Ends - Cary (2 Needed).stl,2,165.9,331.8,253,PETG,0.2 / 40% 立方,匹配球壳型式
+9,01 中心组件,轴端转接 Axle Adapter,02. Axle Adapter_print(2 Needed).stl,2,157.2,314.4,240,PETG,0.2 / 40% 立方,
+10,01 中心组件,电位器座 Pots v3.1,Pots v3_1_fixed.stl,2,38.8,77.6,59,PETG,0.2 / 40%,S2S电位器 + 无限位电位器
+11,01 中心组件,垫片/垫圈套装,assorted washers and spacers_fixed.stl,1,5.6,5.6,4,PETG,0.2 / 30%,按盘打印
+12,01 中心组件,Mega 支架,01. Mega-Mount_by Greg Carpenter V2.STL,1,98.9,98.9,75,PETG,0.2 / 40%,
+13,01 中心组件,电机驱动支架,01. Motor-Contoller-Mount_by Greg Carpenter.STL,2,77.6,155.2,118,PETG,0.2 / 40%,IBT_2 用
+14,01 中心组件,IMU 支架,IMU mount_fixed.stl,1,2.6,2.6,2,PETG,0.2 / 40%,MPU6050
+15,01 中心组件,Pro Mini 支架,Arduino-MINI-v3.stl,1,6.4,6.4,5,PETG,0.2 / 40%,IMU 节点用
+16,01 中心组件,音响/L298N 支架,01. Sound-Mount-W-L298N-Holder_by Greg Carpenter.STL,1,72.6,72.6,55,PETG,0.2 / 40%,
+17,01 中心组件,舵机支架 Servo Mount,Servo Mount.stl,1,267.8,267.8,204,PETG,0.2 / 40% 立方,MK3 双舵机俯仰
+18,01 中心组件,舵机摇臂,servo horns (2 Needed).stl,2,13.5,27.0,21,PETG,0.2 / 60%,
+19,02 飞轮组件,A架 带轮侧,A Frame V2 pulley side.stl,1,573.1,573.1,437,PETG,0.2 / 40% 立方,受力件，5圈墙
+20,02 飞轮组件,A架 电机侧(单电机),A Frame V2 Motor Side.stl,1,628.2,628.2,479,PETG,0.2 / 40% 立方,双电机版见 Dual 目录
+21,02 飞轮组件,电机安装块,motor mount block.stl,1,11.1,11.1,8,PETG,0.2 / 60%,单电机方案
+22,02 飞轮组件,飞轮配重 Flywheel V2,flywheel V2.stl,1,480.5,480.5,366,PETG,0.25 / 15%,填钢丸，低填充即可；也可用 V3 外两环(370.8)
+23,02 飞轮组件,大同步带轮/飞轮齿圈,Flywheel gear with cover _ Modified by Bobby White.stl,1,165.4,165.4,126,PETG,0.2 / 50% 立方,271mm 大盘，需大尺寸机器
+24,02 飞轮组件,驱动轮半片 1,drive wheel 1_2.stl,1,2.8,2.8,2,PETG,0.2 / 50%,
+25,02 飞轮组件,驱动轮半片 2,drive wheel 2_2.stl,1,2.6,2.6,2,PETG,0.2 / 50%,
+26,02 飞轮组件,驱动轮胎,drive tire FLEX.stl,1,4.4,4.4,3,TPU 95A,0.2 / 100%,必须柔性材料
+27,02 飞轮组件,侧倾电机座 V5,SideTiltMotorMount v5.stl,1,153.7,153.7,117,PETG,0.2 / 40% 立方,软管卡箍方案
+28,02 飞轮组件,电机垫片 Shim,Motor Mount Shim.stl,1,8.6,8.6,7,PETG,0.2 / 40%,
+29,03 俯仰组件,俯仰主臂 Main Arm,Main arm.stl,1,227.6,227.6,173,PETG,0.2 / 40% 立方,
+30,03 俯仰组件,俯仰轴座 Dome Tilt Axle Mount,Dome Tilt Axle Mount.stl,1,100.0,100.0,76,PETG,0.2 / 40% 立方,
+31,03 俯仰组件,拉杆座 Rod Mount,Rod Mount.stl,1,20.1,20.1,15,PETG,0.2 / 60%,
+32,03 俯仰组件,1/4 转 8mm 转接,.25 to 8mm adapter.stl,1,0.3,0.3,0,PETG,0.15 / 60%,电位器轴转接
+33,04 音响,双喇叭支架,double speaker mount.stl,1,117.5,117.5,90,PETG,0.2 / 30%,
+34,04 音响,喇叭挡板,speaker baffle X2.stl,2,68.4,136.8,104,PETG,0.2 / 30%,
+35,05 遥控器,遥控前壳,Remote front - Feather.stl,1,86.1,86.1,66,PETG,0.2 / 20%,
+36,05 遥控器,遥控后壳(双摇杆),Back - dual joysticks.stl,1,56.0,56.0,43,PETG,0.2 / 20%,
+37,06 可选-走线,飞轮走线管,Flywheel Elec. Conduit.STL,1,6.5,6.5,5,PETG,0.2 / 20%,
+38,06 可选-走线,IMU 侧线束座,IMU Side Wire Manifold.STL,1,10.3,10.3,8,PETG,0.2 / 20%,
+39,06 可选-走线,对侧线束座 1,Opposite Side Wire Manifold Part1.STL,1,11.9,11.9,9,PETG,0.2 / 20%,
+40,06 可选-走线,对侧线束座 2,OPposite Side Wire Manifold Part2.STL,1,2.6,2.6,2,PETG,0.2 / 20%,
+41,06 可选-走线,电源开关座,On Off Switch Mount.STL,1,8.0,8.0,6,PETG,0.2 / 20%,
+42,06 可选-走线,喇叭外圈,Speaker Surround.STL,1,11.8,11.8,9,PETG,0.2 / 20%,
+43,06 可选-其他,12mm 抱箍,12mm collar.stl,1,14.2,14.2,11,PETG,0.2 / 40%,
+44,06 可选-其他,翘板开关座,switch mount.stl,1,6.0,6.0,5,PETG,0.2 / 40%,
+45,06 可选-其他,L298N 支架,L298N-Holder-v1_By_Scott_DeBoer.stl,1,16.1,16.1,12,PETG,0.2 / 40%,
+,合计,,,,5767,5767,4395,,,耗材按 40% 填充折算 0.6 系数

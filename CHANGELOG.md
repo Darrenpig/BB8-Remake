@@ -9,11 +9,16 @@
 - `docs/UART_CMD_VEL.md`: 下位机二进制通讯协议规范，含与 `$CMD,...#` ASCII 链路的关系、帧格式、字节序示例和 MCU 解析伪代码。
 - `tests/test_uart_cmd_vel.py`: 4 项帧编码测试（协议向量、停车帧、帧布局、小端载荷）。
 - `ros2_ws/src/uart_cmd_vel/test_loopback_pty.py`: RDK 侧 pty 环回端到端脚本。
+- `hardware/`: 结构件与装配资料入库 —— 5 份装配文档、打印 / 采购清单、555 电机 36GP 减速箱支架（STL / 3DM / 两套切片 3MF）、Ø271 大带轮 STEP 与图案转接盘 CNC 发件包，约 12 MB。
+- `hardware/README.md`: 结构件索引、打印工艺、CNC 关键尺寸与未验证边界。
+- `docs/assets/`: 封面、内驱 / 球壳 / RDK X5 渲染图、在线演示截图。
 
 ### Changed
 
+- README 按 DDC 2026 评审口径重排：应用场景、方案架构、成员贡献、已有基础、现场新增、测试结果，以及版本 / 依赖 / 硬件连接 / 运行方法。
 - README 增加 ROS 2 直接下发路径、目录树与已知限制；`docs/PROTOCOL.md`、`docs/BRINGUP.md` 补充二进制链路入口。
 - `docs/UART_CMD_VEL.md` 中的源码路径改为仓库相对路径，并注明两条串口链路不可混用。
+- README 增加封面横幅、状态徽章、结构实拍图、在线演示截图与“本地工作量”核对表；目录树补充 `hardware/`。
 
 ### Verified
 
