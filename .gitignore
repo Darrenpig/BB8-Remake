@@ -1,0 +1,15 @@
+# Host build and simulation artifacts
+/build/
+__pycache__/
+*.pyc
+
+# Keil / IDE user state
+*.uvguix.*
+*.scvd
+DebugConfig/
+Listings/
+Objects/
+
+# OS files
+.DS_Store
+Thumbs.db

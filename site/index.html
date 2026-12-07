@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB8 · ReMake — 在线闭环仿真</title>
+<meta name="description" content="ReMake BB-8：全 3D 打印球壳、五轴执行、RDK X5 + STM32 两层控制。浏览器里跑同一套 200 Hz 闭环、协议与安全策略，可注入倾角、低压与通信故障。">
+<meta name="theme-color" content="#080a0e">
+<meta property="og:title" content="BB8 · ReMake — 在线闭环仿真">
+<meta property="og:description" content="200 Hz 平衡闭环 · 13 项验证场景 · 浏览器里直接跑">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='24' fill='%23f2efe8'/%3E%3Cpath d='M8 34h48' stroke='%23ff4e22' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-dot"></span>
+      <span class="brand-name">BB8<span class="brand-thin">·REMAKE</span></span>
+    </a>
+    <nav class="nav">
+      <a href="#sim">在线仿真</a>
+      <a href="#arch">架构</a>
+      <a href="#proto">协议</a>
+      <a href="#verify">验证</a>
+    </nav>
+    <a class="gh" href="https://github.com/Darrenpig/BB8-Remake" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============================== HERO ============================== -->
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="kicker"><span class="kicker-line"></span>DDC 2026 · ON SITE · TEAM REMAKE</p>
+      <h1>把电影里的机器人<br><em>造进现实。</em></h1>
+      <p class="lede">
+        一颗球，没有腿。全 3D 打印球壳、8 kg 陀螺配重、五轴执行；
+        RDK X5 负责感知与决策，STM32 以 <strong>200 Hz</strong> 做平衡闭环，
+        <strong>5 ms</strong> 修正一次。
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#sim">启动在线仿真</a>
+        <a class="btn ghost" href="https://github.com/Darrenpig/BB8-Remake" target="_blank" rel="noopener">查看源码</a>
+        <a class="btn ghost" href="report.html">验证报告</a>
+      </div>
+      <dl class="stats">
+        <div><dt>213</dt><dd>主机检查</dd></div>
+        <div><dt>13</dt><dd>闭环场景</dd></div>
+        <div><dt>200<small>Hz</small></dt><dd>控制频率</dd></div>
+        <div><dt>5<small>轴</small></dt><dd>执行机构</dd></div>
+      </dl>
+    </div>
+    <div class="hero-art">
+      <div class="glow"></div>
+      <img src="assets/bb8-vector.png" alt="BB-8 球壳与悬浮头部矢量图" width="1200" height="1410">
+      <div class="hero-tag">
+        <span>LIVE SIM</span>
+        <strong>200 Hz</strong>
+        <span>本页可直接操作</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== SIM ============================== -->
+  <section class="section wrap" id="sim">
+    <div class="section-head">
+      <div>
+        <p class="kicker"><span class="kicker-line"></span>LIVE · CLOSED LOOP</p>
+        <h2>在线闭环仿真</h2>
+      </div>
+      <p class="section-note">
+        浏览器里跑的是与仓库 <code>firmware/core</code> 同源的协议、安全监控与串级 PID。
+        下面的串口帧是真实编码（含 CRC-8），不是动画贴图。
+      </p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="panel stage-panel">
+        <div class="stage-head">
+          <span class="live-dot"></span>
+          <span class="stage-title">BB-8 / HOST PLANT</span>
+          <span class="stage-sub" id="stageMode">NORMAL</span>
+        </div>
+        <div class="stage-wrap">
+          <canvas id="stage" aria-label="BB-8 闭环仿真可视化"></canvas>
+          <div class="hud">
+            <div class="hud-item"><span>PITCH</span><b id="hudPitch">0.0°</b></div>
+            <div class="hud-item"><span>SPEED</span><b id="hudSpeed">0.00 m/s</b></div>
+            <div class="hud-item"><span>PWM</span><b id="hudPwm">0</b></div>
+            <div class="hud-item"><span>BATT</span><b id="hudBatt">12.00 V</b></div>
+          </div>
+          <div class="stage-foot">
+            <span id="phase">待上使能</span>
+            <span class="stage-foot-right"><i id="posVal">0.00 m</i> · <i id="yawVal">0°</i></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel controls">
+        <div class="chips" id="chips">
+          <span class="chip" data-chip="arm">DISARMED</span>
+          <span class="chip fault" data-chip="tilt">TILT</span>
+          <span class="chip fault" data-chip="battery">BATTERY</span>
+          <span class="chip fault" data-chip="comm">COMM</span>
+          <span class="chip fault" data-chip="sensor">SENSOR</span>
+          <span class="chip fault" data-chip="overspeed">OVERSPEED</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnArm" class="btn primary" type="button">ARM 上使能</button>
+          <button id="btnStop" class="btn" type="button">STOP</button>
+          <button id="btnClear" class="btn" type="button">CLEAR</button>
+        </div>
+
+        <label class="range-row" for="thr">
+          <span>油门 THR</span>
+          <input id="thr" type="range" min="-100" max="100" step="5" value="0">
+          <output id="thrVal">0</output>
+        </label>
+        <label class="range-row" for="turn">
+          <span>转向 TURN</span>
+          <input id="turn" type="range" min="-100" max="100" step="5" value="0">
+          <output id="turnVal">0</output>
+        </label>
+
+        <div class="opt-row">
+          <label class="switch">
+            <input id="chkBeat" type="checkbox" checked>
+            <span>10 Hz 保活</span>
+          </label>
+          <label class="select">
+            <span>模式</span>
+            <select id="mode">
+              <option value="0">0 · NORMAL</option>
+              <option value="3">3 · 负重</option>
+              <option value="5">5 · 原地平衡</option>
+              <option value="7">7 · 低速</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="hint">关掉保活 0.5 s，STM32 会判 <code>COMM</code> 并切动力。</p>
+
+        <div class="fault-tools">
+          <button class="btn small" data-act="kick" type="button">踢一脚</button>
+          <button class="btn small" data-act="tilt" type="button">倾角 50°</button>
+          <button class="btn small" data-act="lowbat" type="button">低压 10.0 V</button>
+          <button class="btn small" data-act="okbat" type="button">满电 12.0 V</button>
+          <button class="btn small" data-act="sensor" type="button">传感器失效</button>
+          <button class="btn small" data-act="upright" type="button">扶正复位</button>
+        </div>
+
+        <button id="btnAuto" class="btn auto" type="button">
+          <span class="play">▶</span> 运行 13 项验证场景
+        </button>
+        <div class="progress">
+          <div class="progress-bar"><i id="autoBar"></i></div>
+          <div class="progress-meta"><span id="autoPhase">未运行</span><span id="autoClock">0.0 / 11.5 s</span></div>
+        </div>
+      </div>
+
+      <div class="panel charts">
+        <div class="chart" data-key="pitch"><span>PITCH</span><b id="chPitchVal">0.00°</b><canvas id="chPitch"></canvas></div>
+        <div class="chart" data-key="speed"><span>SPEED</span><b id="chSpeedVal">0.00 m/s</b><canvas id="chSpeed"></canvas></div>
+        <div class="chart" data-key="pwm"><span>PWM</span><b id="chPwmVal">0</b><canvas id="chPwm"></canvas></div>
+        <div class="chart" data-key="batt"><span>BATTERY</span><b id="chBattVal">12.00 V</b><canvas id="chBatt"></canvas></div>
+      </div>
+
+      <div class="panel console">
+        <div class="console-head">
+          <span>UART / TCP · 115200 8N1</span>
+          <button id="btnClearLog" class="link" type="button">清空</button>
+        </div>
+        <div class="console-body" id="log" aria-live="off"></div>
+      </div>
+    </div>
+
+    <div class="panel results" id="results">
+      <div class="results-head">
+        <div>
+          <h3>13 项闭环检查</h3>
+          <p>与 <code>python tools/bb8ctl.py demo</code> 完全相同的场景：行驶 → 扰动 → 倾角锁存 → 低压锁存 → 通信超时 → 恢复。</p>
+        </div>
+        <span class="verdict" id="verdict">未运行</span>
+      </div>
+      <div class="results-body">
+        <ol class="checks" id="checks">
+          <li class="pending">点击「运行 13 项验证场景」开始</li>
+        </ol>
+        <dl class="metrics" id="metrics"></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== ARCH ============================== -->
+  <section class="section wrap" id="arch">
+    <div class="section-head">
+      <div>
+        <p class="kicker"><span class="kicker-line"></span>TWO-TIER CONTROL</p>
+        <h2>决策在上，闭环在下</h2>
+      </div>
+      <p class="section-note">
+        不把视觉、语音、平衡全塞进一颗 MCU：RDK X5 管“去哪里、看什么、说什么”，
+        STM32 管“站不站得住”。两层之间只走 <code>$CMD,…#</code> / <code>$T,…#</code>。
+      </p>
+    </div>
+
+    <figure class="arch-figure panel">
+      <a href="assets/arch.png" target="_blank" rel="noopener">
+        <img src="assets/arch.png" alt="BB-8 × RDK X5 × MCP 系统架构图" loading="lazy">
+      </a>
+      <figcaption>
+        系统拓扑：感知与决策层 / 实时控制层 / 执行层。图中实时层标注为 Mega；
+        本仓库实现为 STM32F103RC，协议与控制职责一致。
+      </figcaption>
+    </figure>
+
+    <div class="layer-grid">
+      <article class="layer panel">
+        <span class="layer-id">01</span>
+        <h3>感知与决策 · RDK X5</h3>
+        <p>Ubuntu + ROS 2，摄像头、激光雷达、AI 推理与任务规划；MCP 工具把高层意图翻译成速度/模式命令，10–30 Hz 下发。</p>
+        <ul><li>HTTP/JSON 控制台</li><li>10 Hz 命令保活</li><li>视觉 / 语音 / 导航</li></ul>
+      </article>
+      <article class="layer panel">
+        <span class="layer-id">02</span>
+        <h3>实时控制 · STM32F103RC</h3>
+        <p>200 Hz 平衡闭环：IMU 姿态解算、编码器速度、串级 PID、差速转向；倾角/低压锁存，通信 500 ms 断动力。</p>
+        <ul><li>协议解析 + CRC-8</li><li>20 种运行模式</li><li>故障锁存 / 遥测</li></ul>
+      </article>
+      <article class="layer panel">
+        <span class="layer-id">03</span>
+        <h3>执行 · 五轴</h3>
+        <p>主驱动两台并联摩擦球壳，侧倾推飞轮，612 rpm 经齿圈甩起 8 kg 配重；头顶旋转与俯仰由两只舵机完成。</p>
+        <ul><li>前进 / 转向</li><li>俯仰 / 旋转</li><li>飞轮配重</li></ul>
+      </article>
+    </div>
+
+    <div class="gallery">
+      <figure><img src="assets/mech.jpg" alt="BB-8 机械结构与打印件" loading="lazy"><figcaption>全 3D 打印结构件</figcaption></figure>
+      <figure><img src="assets/rdk-x5.jpg" alt="RDK X5 主控板" loading="lazy"><figcaption>RDK X5 主控</figcaption></figure>
+      <div class="gallery-copy">
+        <h3>从打印件到可复现的包</h3>
+        <p>46 项打印件、73 项采购物料、装配工序与烧录接线全部整理成文档；48 页说明书拆到能直接开工。</p>
+        <a class="link-arrow" href="https://github.com/Darrenpig/BB8-Remake" target="_blank" rel="noopener">仓库与复现材料 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== PROTOCOL ============================== -->
+  <section class="section wrap" id="proto">
+    <div class="section-head">
+      <div>
+        <p class="kicker"><span class="kicker-line"></span>PROTOCOL</p>
+        <h2>一套帧，两条链路</h2>
+      </div>
+      <p class="section-note">
+        UART 115200 8N1、USB CDC、TCP 仿真下位机共用同一套 ASCII 协议；
+        带 CRC-8 时可校验，不带也能兼容旧 App。
+      </p>
+    </div>
+
+    <div class="proto-grid">
+      <div class="panel code-card">
+        <div class="code-head"><span>RDK → STM32</span><span class="dot-row"><i></i><i></i><i></i></span></div>
+<pre><code>$CMD,DRIVE,THR=40,TURN=-20*D3#
+$CMD,STOP#
+$CMD,ARM#
+$CMD,CLEAR#
+$CMD,MODE,3#
+$CMD,SETPID,AP=1.294,AD=0.246,VP=2.96,VI=0.2,TP=600,TD=0#</code></pre>
+        <div class="code-head second"><span>STM32 → RDK（0.2 s 周期）</span></div>
+<pre><code>$T,ANG=2.31,GY=0.44,SL=0.39,SR=0.39,BAT=11.98,DST=500.0,ACC=0.00,FAULT=0,MODE=0,ARM=1*92#</code></pre>
+        <div class="code-head second"><span>旧协议（Yahboom App，仍可解析）</span></div>
+<pre><code>$1,2,0,0,0,0,0#    # 前进 + 右转
+$0,0,1,0,0,0,0#    # 查询 PID
+$0,0,0,1,0,0,0#    # 打开自动上报</code></pre>
+        <p class="code-note">旧帧的 PID 写入字段会被有意忽略并置位 <code>legacy_pid_ignored</code>，改用带范围校验的 <code>$CMD,SETPID,…#</code>。</p>
+      </div>
+
+      <div class="panel proto-side">
+        <table class="api">
+          <thead><tr><th>HTTP</th><th>等价帧</th></tr></thead>
+          <tbody>
+            <tr><td><code>POST /cmd</code></td><td><code>$CMD,DRIVE,…#</code></td></tr>
+            <tr><td><code>POST /stop</code></td><td><code>$CMD,STOP#</code></td></tr>
+            <tr><td><code>POST /arm</code></td><td><code>$CMD,ARM#</code></td></tr>
+            <tr><td><code>POST /clear</code></td><td><code>$CMD,CLEAR#</code></td></tr>
+            <tr><td><code>GET /status</code></td><td><code>$T,…#</code> 解析结果</td></tr>
+          </tbody>
+        </table>
+        <ul class="facts">
+          <li><b>CRC-8</b><span>poly 0x07 · 覆盖 <code>$</code> 与 <code>*</code> 之间</span></li>
+          <li><b>500 ms</b><span>ARM 后无有效帧 → <code>COMM</code> 停机</span></li>
+          <li><b>35°</b><span>倾角锁存，必须 <code>CLEAR + ARM</code></span></li>
+          <li><b>10.5 V</b><span>低压锁存，电机归零</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== VERIFY ============================== -->
+  <section class="section wrap" id="verify">
+    <div class="section-head">
+      <div>
+        <p class="kicker"><span class="kicker-line"></span>VERIFICATION</p>
+        <h2>先跑通，再上车</h2>
+      </div>
+      <p class="section-note">
+        主机侧用倒立摆模型验证控制与安全逻辑；结果不等于实车参数已调好，
+        但协议、状态机和故障策略可以在没有硬件时先跑通。
+      </p>
+    </div>
+
+    <div class="verify-grid">
+      <div class="panel verify-numbers">
+        <div><b>213</b><span>C 断言</span></div>
+        <div><b>0</b><span>失败</span></div>
+        <div><b>0.393</b><span>平均速度 m/s</span></div>
+        <div><b>5.214</b><span>最大俯仰 °</span></div>
+        <div><b>0.127</b><span>踢后回正 °</span></div>
+        <div><b>0.104</b><span>末位置 m</span></div>
+      </div>
+      <div class="panel verify-copy">
+        <h3>验证覆盖</h3>
+        <p>协议拆帧与 CRC、PID 抗饱和、倾角/低压锁存、通信超时、模式切换、闭环跟踪与扰动恢复；另有 8 项 Python 协议测试和 RDK 桥接 ↔ TCP 仿真下位机端到端联调。</p>
+        <div class="verify-links">
+          <a class="btn ghost" href="report.html">打开完整报告</a>
+          <a class="btn ghost" href="https://github.com/Darrenpig/BB8-Remake" target="_blank" rel="noopener">阅读源码</a>
+        </div>
+        <p class="fine">STM32 目标板编译 / 烧录 / 实车测试尚未完成：上游 BSP/APP/CMSIS/FWLib 未随仓库提交。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <div class="brand small"><span class="brand-dot"></span><span class="brand-name">BB8<span class="brand-thin">·REMAKE</span></span></div>
+      <p>TEAM ReMake-BB8 · DarrenPig · 孙正旭<br>DDC 2026 开发者大会 · 黑客松</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/Darrenpig/BB8-Remake" target="_blank" rel="noopener">GitHub</a>
+      <a href="report.html">验证报告</a>
+      <a href="https://github.com/Darrenpig/BB8-Remake/blob/main/LICENSE.txt" target="_blank" rel="noopener">MIT License</a>
+    </div>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

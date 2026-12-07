@@ -1,5 +1,69 @@
 # Changelog
 
+## v0.3.0-local - 2026-12-06
+
+### Added
+
+- RDK X5 two-tier architecture documentation and assets:
+  - `docs/assets/rdk-x5-main-controller.png` (cropped project render);
+  - `docs/assets/system-architecture.png` (existing system topology);
+  - README architecture section with RDK X5 / STM32 role split and timing.
+- `tools/bb8_protocol.py`: shared Python frame builder, CRC, stream splitter and telemetry parser.
+- `tools/rdk_bridge.py`: RDK-side serial/TCP transport, 10 Hz motion heartbeat, HTTP JSON API and web console.
+- `firmware/demo/bb8_server.c`: TCP simulator for the STM32 side.
+- `tests/test_tools.py`: 8 Python protocol tests.
+- `python tools/bb8ctl.py e2e`: end-to-end RDK bridge ↔ simulator test.
+- `poster/assets/rdk-x5.jpg` and poster layout integration (RDK X5 hardware panel).
+- `site/`: 在线闭环仿真页（<https://darrenpig.github.io/BB8-Remake/>），复用控制核心参数，可在浏览器里跑协议帧、故障注入与 13 项验证场景。
+
+### Changed
+
+- `tools/bb8ctl.py` now uses the shared protocol module and builds `bb8_server.exe`.
+- `all` runs C tests, Python protocol tests, closed-loop demo and RDK e2e.
+- README, architecture, protocol and bring-up docs updated from STM32-only to RDK X5 + STM32.
+
+### Verified
+
+- 213 C checks, 8 Python tests, 13 closed-loop checks, RDK TCP e2e at 0.400 m/s.
+
+### Known limitations
+
+- RDK X5 + STM32 hardware serial link is not tested on a real vehicle.
+- The poster architecture diagram labels the real-time layer as Mega; the repository targets STM32F103RC with the same protocol boundary.
+- The RDK X5 image is a render with the watermark cropped, not a production photo.
+
+## v0.2.0-local - 2026-12-06
+
+### Added
+
+- Portable firmware core under `firmware/core`:
+  - incremental protocol parser with bounded buffers, printable-ASCII checks and CRC-8;
+  - new `$CMD,...#` command set while keeping legacy Yahboom frame compatibility;
+  - safety supervisor with latched tilt/battery faults and transient comm/sensor/overspeed faults;
+  - runtime mode manager for the 20 upstream `Car_Mode` values;
+  - anti-windup PID and cascaded speed/angle balance controller with feed-forward;
+  - application layer (`bb8_app`) that owns parsing, safety, control and telemetry.
+- Inverted-pendulum plant model and closed-loop demo under `firmware/{sim,demo}`.
+- 213 C checks in `tests/test_core.c` covering protocol, CRC, PID, safety, mode, balance and faults.
+- `tools/bb8ctl.py`: MSVC build, test, simulation, frame builder/parser and HTML report.
+- Documentation: rewritten `README.md`, `docs/PROTOCOL.md`, `docs/ARCHITECTURE.md`, `docs/BRINGUP.md`.
+
+### Changed
+
+- The upstream USER-layer snapshot and Keil project are intentionally left untouched.
+
+### Fixed
+
+- Replaced the template README with project-specific documentation.
+- Legacy PID-write frames are now parsed but deliberately ignored; use bounded `$CMD,SETPID,...` instead.
+
+### Known limitations
+
+- The upstream `../BSP`, `../APP`, `../CMSIS` and `../FWLib` directories are not published, so the Keil target build cannot be reproduced from this repository.
+- Target hardware build, flashing and road tests were not performed; host simulation is the verification baseline.
+- The plant model is a simplified inverted pendulum, not a digital twin.
+- The host build script currently targets Windows with MSVC.
+
 ## v1.1.1
 
 ### Added or Changed
